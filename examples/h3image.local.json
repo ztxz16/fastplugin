@@ -1,0 +1,4 @@
+{
+  "engines": [{ "engine": "fasth3image", "endpoint": "http://127.0.0.1:8009" }],
+  "allow": ["image.generate", "image.edit"]
+}

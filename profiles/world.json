@@ -1,0 +1,14 @@
+{
+  "world.create": {
+    "description": "Create an interactive world from a description and optionally an authorized PNG. Returns a silent MP4 and a world_id valid for subsequent moves in this session. Only one active world.",
+    "inputs": { "prompt": "text" },
+    "optional": { "image_id": "image", "seed": "seed", "size": ["384x224", "224x384", "256x160", "512x288", "768x448"] },
+    "output": "world"
+  },
+  "world.move": {
+    "description": "Move within the current world. Use its original world_id for every step, sequentially. Omit prompt to retain the scene or give a new description to change it. Returns a silent 20-frame MP4.",
+    "inputs": { "world_id": "world", "action": ["stay", "forward", "backward", "left", "right", "look_left", "look_right", "look_up", "look_down", "follow_prompt"] },
+    "optional": { "prompt": "text" },
+    "output": "clip"
+  }
+}

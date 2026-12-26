@@ -1,0 +1,8 @@
+{
+  "name": "fastplugin",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=22.16" },
+  "bin": { "fastplugin": "./cli.mjs" },
+  "scripts": { "test": "node --test" }
+}

@@ -1,0 +1,4 @@
+{
+  "engines": [{ "engine": "fastnomas", "endpoint": "http://127.0.0.1:8007" }],
+  "allow": ["world.create", "world.move"]
+}

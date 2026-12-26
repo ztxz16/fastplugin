@@ -1,0 +1,7 @@
+{
+  "engines": [
+    { "engine": "fasth3image", "endpoint": "http://127.0.0.1:8009" },
+    { "engine": "fasth3", "endpoint": "http://127.0.0.1:8010" }
+  ],
+  "allow": ["image.generate", "image.edit", "video.generate", "video.animate"]
+}

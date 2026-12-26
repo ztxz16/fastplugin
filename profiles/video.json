@@ -1,0 +1,14 @@
+{
+  "video.generate": {
+    "description": "Generate an MP4 with synchronized audio from an explicit request for a video. Describe the subject, motion and ambient sound. Returns a downloadable video_id. Never include secrets or file paths.",
+    "inputs": { "prompt": "text" },
+    "optional": { "size": "video_size", "frames": "frames", "seed": "seed" },
+    "output": "video"
+  },
+  "video.animate": {
+    "description": "Animate an authorized PNG image_id as the first frame. Optionally provide another image as the last frame. Describe motion, not file paths. Returns an MP4 attachment with audio.",
+    "inputs": { "image_id": "image", "prompt": "text" },
+    "optional": { "last_image_id": "image", "size": "video_size", "frames": "frames", "seed": "seed" },
+    "output": "video"
+  }
+}

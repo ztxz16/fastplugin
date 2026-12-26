@@ -1,0 +1,14 @@
+/fastplugin-results/
+/h3-output/
+/h3-video-output/
+/dist/
+/dist-kit/
+/video-kit/
+/h3-kit/
+*.local.secret.json
+*.key
+.env
+__pycache__/
+*.pyc
+node_modules/
+*.log

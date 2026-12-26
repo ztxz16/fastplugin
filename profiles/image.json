@@ -1,0 +1,14 @@
+{
+  "image.generate": {
+    "description": "Create a PNG when an image is requested. Returns an image_id for edits and a downloadable attachment. Use a self-contained visual prompt without private data.",
+    "inputs": { "prompt": "text" },
+    "optional": { "size": "size", "seed": "seed" },
+    "output": "image"
+  },
+  "image.edit": {
+    "description": "Edit an authorized image_id from this session. Describe the changes to make. Returns a new PNG, preserving the original.",
+    "inputs": { "image_id": "image", "prompt": "text" },
+    "optional": { "size": "size", "seed": "seed" },
+    "output": "image"
+  }
+}

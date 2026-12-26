@@ -1,0 +1,12 @@
+{
+  "audio.speech": {
+    "description": "Synthesize speech from text.",
+    "inputs": { "text": "text" },
+    "output": "audio"
+  },
+  "audio.transcribe": {
+    "description": "Transcribe a selected audio recording.",
+    "inputs": { "audio_id": "audio" },
+    "output": "transcript"
+  }
+}

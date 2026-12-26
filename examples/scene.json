@@ -1,0 +1,11 @@
+{
+  "allow": ["image.generate", "video.animate", "world.create", "world.move", "audio.speech"],
+  "bindings": {},
+  "steps": [
+    { "id": "courtyard", "capability": "image.generate", "input": { "prompt": "雨后的苏州庭院，傍晚，暖色窗灯，石板路有倒影。" } },
+    { "id": "film", "capability": "video.animate", "input": { "image_id": "courtyard", "prompt": "镜头缓慢推进，檐下落下一滴雨水。" } },
+    { "id": "scene", "capability": "world.create", "input": { "image_id": "courtyard", "prompt": "保留庭院的构图和光线。" } },
+    { "id": "walk", "capability": "world.move", "input": { "world_id": "scene", "action": "forward" } },
+    { "id": "voice", "capability": "audio.speech", "input": { "text": "沿着湿润的石板路，走进傍晚的庭院。" } }
+  ]
+}
