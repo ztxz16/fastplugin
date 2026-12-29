@@ -1,4 +1,4 @@
-// Parse the flat MP4 layout emitted by FastH3 (H.264/AAC) and the silent FastNomas
+// Parse the flat MP4 layout emitted by FastH3 and FastMAGI2 (H.264/AAC) and the silent FastNomas
 // encoder. This is a delivery check, not a general-purpose video decoder.
 export const maxVideoBytes = 32 << 20
 const check = ok => { if (!ok) throw new Error('Invalid or mismatched MP4') }
@@ -24,7 +24,7 @@ function one(list, type, min = 0) {
 export function validateVideo(data, { width, height, frames, fps, silent = false }) {
   check(data.length <= maxVideoBytes)
   const top = boxes(data)
-  check(top[0]?.[0] === 'ftyp' && fps === 24)
+  check(top[0]?.[0] === 'ftyp' && (fps === 24 || (!silent && fps === 12.5)))
   one(top, 'ftyp', 8)
   one(top, 'mdat', 1)
   const movie = boxes(one(top, 'moov'))

@@ -16,10 +16,10 @@ const box = (kind, ...parts) => {
   const data = Buffer.concat([Buffer.from(kind), ...parts])
   return Buffer.concat([u32(4 + data.length), data])
 }
-function mp4(channels = 2, frames = 124, width = 832, height = 480) {
+function mp4(channels = 2, frames = 124, width = 832, height = 480, fps = 24) {
   const track = (kind, codec) => box('trak',
     box('tkhd', zero(76), u32(width * 65536), u32(height * 65536)),
-    box('mdia', box('mdhd', zero(12), u32(12288), u32(frames * 512)),
+    box('mdia', box('mdhd', zero(12), u32(fps * 512), u32(frames * 512)),
       box('hdlr', zero(8), Buffer.from(kind)),
       box('minf', box('stbl', box('stsz', zero(8), u32(frames)),
         box('stsd', zero(4), u32(1), box(codec, zero(16), Buffer.from([0,channels]), zero(10)))))))
@@ -40,7 +40,7 @@ const metadata = {width:832,height:480,frames:124,fps:24}
 async function fixture(t, opts = {}) {
   const root = await mkdtemp(join(tmpdir(), 'h3-video-test-'))
   const calls = []
-  const video = { schema:1,engine:'fasth3',capabilities:['video.generate','video.animate'] }
+  const video = { schema:1,engine:opts.magi?'fastmagi2':'fasth3',capabilities:['video.generate','video.animate'] }
   const picture = { schema:1,engine:'fasth3image',capabilities:['image.generate'] }
   const servers = []
   const engines = []
@@ -51,7 +51,7 @@ async function fixture(t, opts = {}) {
       const body = Buffer.concat(parts)
       calls.push({url:req.url, method:req.method, body})
       const send = data => res.end(JSON.stringify(data))
-      if (req.url === '/health') return send({status:'ready',model:'pika-h3-flex'})
+      if (req.url === '/health') return send(opts.magi && manifest===video ? {status:'ok'} : {status:'ready',model:'pika-h3-flex'})
       if (req.url === '/v1/plugin') return send(manifest)
       if (req.url === '/v1/images/jobs') return send({id:'image_1_1',status:'completed',size:'512x512',seed:4})
       if (req.url === '/v1/images/jobs/image_1_1/content') return res.writeHead(200,{'content-type':'image/png'}).end(png())
@@ -76,6 +76,19 @@ async function fixture(t, opts = {}) {
   const config = {engines,allow:opts.allow ?? [...video.capabilities,...picture.capabilities]}
   return {root,calls,api:await session(config,root)}
 }
+
+test('MAGI-2 advertises only supported fields and validates 12.5 fps output', async t => {
+  const {api,calls} = await fixture(t,{ magi:true, bytes:mp4(2,65,832,480,12.5),
+    override:{mode:'text_to_video',frames:65,fps:12.5} })
+  const fields = api.tools().find(x=>x.name==='video_animate').inputSchema.properties
+  assert.ok(fields.image_id && !fields.last_image_id && !fields.frames)
+  await assert.rejects(api.call('video_generate',input),/MAGI-2/)
+  const {frames,...args} = input
+  const out = await api.call('video_generate',args)
+  assert.equal(out.frames,65)
+  assert.equal(out.fps,12.5)
+  assert.deepEqual(JSON.parse(calls.find(x=>x.url==='/v1/videos').body),{...args,seconds:5,fps:12.5})
+})
 
 test('text-to-video returns a checksum-pinned MP4, no automatic transfer of bytes', async t => {
   const {root,calls,api} = await fixture(t)

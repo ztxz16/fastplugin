@@ -2,7 +2,11 @@
 
 FastPlugin 管理插件的接入协议和 Agent 工具。引擎独立开发，按能力接入。比如写网站的 Agent 只需调用一次 `image_generate`，不需要知道用户安装了哪种图片引擎，也不接触 GPU 编号、进程端口或模型目录。
 
-已接入 **FastQwenImage**、**FastH3Image**、**FastH3** 和 **FastNomas**，支持文生图、图片编辑、文生视频、首尾帧动画和交互世界，包含进度、取消、PNG 和 MP4 附件交付。独立声音仍是离线协议示例。需要 Linux 和 Node.js 22.16+，无需 npm install。引擎可以独立启动和升级。
+已接入 **FastQwenImage**、**FastH3Image**、**FastH3**、**FastMAGI2** 和 **FastNomas**，支持文生图、图片编辑、文生视频、首尾帧动画和交互世界，包含进度、取消、PNG 和 MP4 附件交付。独立声音仍是离线协议示例。需要 Linux 和 Node.js 22.16+，无需 npm install。引擎可以独立启动和升级。
+
+## MAGI-2 NVFP4
+
+在 FastLLM Hub 中启动 MAGI-2，或按 [FastMAGI2](https://github.com/ztxz16/fastmagi2) 的说明启动本地服务并将 `fastmagi2` 注册为视频提供者。工具支持文字和单张授权首帧，采用 12.5 FPS、5 秒预设，按模型对齐到 65 帧。与 FastH3 同时在线时，在 `bindings` 中为 `video.generate` 和 `video.animate` 选择提供者。
 
 ## Qwen-Image-2.1
 

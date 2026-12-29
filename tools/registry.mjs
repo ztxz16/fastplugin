@@ -82,11 +82,19 @@ function field(type) {
 export function tools(routes, format) {
   const names = new Set()
   return [...routes.keys()].sort().map(op => {
-    const { inputs, optional, description } = profiles.get(op)
+    const { inputs, optional, description: text } = profiles.get(op)
+    const magi = routes.get(op) === 'fastmagi2' && op.startsWith('video.')
+    const description = magi && op === 'video.animate'
+      ? 'Animate one authorized PNG image_id as the first frame. Describe motion and sound. Returns an MP4 attachment with audio.'
+      : text
     const name = toolName(op)
     check(!names.has(name), 'Tool name collision: ' + name)
     names.add(name)
     const properties = Object.fromEntries(Object.entries({ ...inputs, ...optional }).map(([k, v]) => [k, field(v)]))
+    if (magi) {
+      delete properties.last_image_id
+      delete properties.frames
+    }
     const inputSchema = { type: 'object', properties, required: Object.keys(inputs), additionalProperties: false }
     switch (format) {
       case 'messages': return { name, description, input_schema: inputSchema }

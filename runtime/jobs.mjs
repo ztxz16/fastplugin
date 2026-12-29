@@ -75,7 +75,8 @@ export async function connect({ engine, endpoint, tokenFile }, signal) {
   const [manifest, health] = await Promise.all(['/v1/plugin', '/health'].map(p =>
     request(p, { signal, timeout: 3000 })))
   check(manifest.engine === engine, 'Unexpected engine identity')
-  check(health.status === 'ready', 'Engine unavailable')
+  const magi = engine === 'fastmagi2'
+  check(health.status === 'ready' || (magi && health.status === 'ok'), 'Engine unavailable')
 
   async function generate(kind, args, sources, signal, onProgress) {
     const video = kind === 'video'
@@ -85,7 +86,13 @@ export async function connect({ engine, endpoint, tokenFile }, signal) {
     const size = args.size ?? defaultSize
     const [width, height] = size.split('x').map(Number)
     const fields = { prompt: args.prompt, size }
-    if (video) fields.frames = args.frames ?? 124
+    // MAGI-2 takes seconds instead of H3 frame counts. The plugin offers its
+    // default 5-second preset. Arbitrary duration and frame rate live in Hub.
+    if (video && magi) {
+      check(!sources.last_frame && args.frames === undefined, 'MAGI-2 accepts only a first frame and default duration')
+      fields.seconds = 5
+      fields.fps = 12.5
+    } else if (video) fields.frames = args.frames ?? 124
     else if (engine === 'fasth3image') fields.min_generation_area = width * height
     if (args.seed !== undefined) fields.seed = args.seed
     const body = await encode(fields, sources)
@@ -138,6 +145,9 @@ export async function connect({ engine, endpoint, tokenFile }, signal) {
         check(item.frames === frames && item.fps === 24 && item.world_id === world.id &&
           item.action === world.action && item.segment_index === world.segment &&
           item.start_frame === world.offset && item.seed === world.seed, 'World segment mismatch')
+      } else if (video && magi) {
+        const mode = sources.first_frame ? 'image_to_video' : 'text_to_video'
+        check(item.frames === 65 && item.fps === 12.5 && item.mode === mode, 'MAGI-2 request mismatch')
       } else if (video) {
         const mode = sources.last_frame ? 'first_last' : sources.first_frame ? 'first_frame' : 't2va'
         check(item.frames === frames && item.fps === 24 && item.mode === mode, 'Video request mismatch')
